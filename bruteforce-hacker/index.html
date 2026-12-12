@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b08">
+<title>BRUTE//FORCE — Simulation Lab</title>
+<style>
+:root{--bg:#050b08;--panel:#09140f;--line:#173b29;--green:#39ff88;--muted:#7aa88c;--red:#ff5364;--amber:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#10281a 0%,#050b08 55%);color:#d9ffe6;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100vh}
+#matrix{position:fixed;inset:0;opacity:.13;pointer-events:none;z-index:0}.wrap{position:relative;z-index:1;max-width:1120px;margin:auto;padding:28px 20px 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding-bottom:18px}.brand{color:var(--green);font-weight:900;letter-spacing:3px;font-size:18px}.status{font-size:11px;color:var(--green);border:1px solid #1b633b;padding:7px 10px;border-radius:3px}
+h1{font-size:clamp(30px,6vw,58px);line-height:1;margin:38px 0 12px;letter-spacing:-2px;color:#eafff0}h1 span{color:var(--green);text-shadow:0 0 20px #39ff8860}.sub{color:var(--muted);max-width:700px;line-height:1.7;font-size:13px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-top:28px}.panel{background:linear-gradient(145deg,#0a1710ed,#07100bed);border:1px solid var(--line);border-radius:8px;padding:20px;box-shadow:0 12px 35px #0005}.panel h2{font-size:12px;letter-spacing:2px;color:var(--green);margin:0 0 18px}.field-label{display:block;color:var(--muted);font-size:11px;margin:15px 0 8px}
+input{width:100%;background:#020805;border:1px solid #24563a;color:var(--green);padding:13px;font:inherit;font-size:17px;outline:none;border-radius:4px}input:focus{border-color:var(--green);box-shadow:0 0 0 2px #39ff8820}
+.note{font-size:10px;color:#76927f;line-height:1.6;margin-top:8px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}button{font:inherit;font-size:11px;letter-spacing:1px;padding:12px 16px;border-radius:4px;border:1px solid var(--green);background:var(--green);color:#041008;font-weight:800;cursor:pointer}button.secondary{background:transparent;color:var(--green)}button:disabled{opacity:.35;cursor:not-allowed}
+.terminal{background:#020704;border:1px solid #173b29;border-radius:5px;padding:15px;min-height:195px;color:#a5d9b6;font-size:12px;line-height:1.8;overflow:hidden}.terminal .prompt{color:var(--green)}.terminal .dim{color:#5c8068}.terminal .bad{color:var(--red)}.terminal .good{color:var(--green);text-shadow:0 0 9px #39ff8880}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.metric{background:#050d08;border:1px solid #163624;padding:12px;border-radius:5px}.metric small{display:block;color:#71957d;font-size:9px;letter-spacing:1px}.metric strong{display:block;color:var(--green);font-size:20px;margin-top:7px;font-weight:600}
+.progress-head{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin:20px 0 8px}.track{height:9px;background:#102318;border-radius:9px;overflow:hidden;border:1px solid #1a3c29}.bar{height:100%;width:0;background:linear-gradient(90deg,#1c9d51,var(--green));box-shadow:0 0 12px #39ff88;transition:width .08s}
+.result{margin-top:14px;padding:13px;border:1px dashed #28583a;border-radius:5px;color:var(--muted);font-size:11px;min-height:48px;line-height:1.6}.result strong{color:var(--green)}.footer{margin-top:25px;color:#5f806a;font-size:10px;line-height:1.7;text-align:center}.tag{color:var(--amber)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:20px 14px 35px}.metrics{grid-template-columns:repeat(3,1fr)}.metric strong{font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas>
+<div class="wrap">
+<header><div class="brand">[ BRUTE//FORCE ]</div><div class="status">● SIMULATION MODE / OFFLINE</div></header>
+<h1>ACCESS <span>LAB_</span></h1>
+<p class="sub">Visualisasi edukatif tentang cara kerja brute-force: sistem mencoba kombinasi karakter satu per satu sampai menemukan kecocokan. Seluruh proses berjalan lokal di browser — tidak ada koneksi ke server, akun, atau sistem sungguhan.</p>
+<div class="grid">
+<section class="panel">
+<h2>01 / CONFIGURATION</h2>
+<label class="field-label" for="target">TARGET STRING (1–3 KARAKTER)</label>
+<input id="target" value="cat" maxlength="3" autocomplete="off" spellcheck="false" aria-label="Target string">
+<div class="note">Gunakan huruf kecil a–z dan angka 0–9. Contoh: cat, a7, z9. Target hanya digunakan di simulasi lokal ini.</div>
+<div class="actions"><button id="start">▶ START SIMULATION</button><button class="secondary" id="pause" disabled>Ⅱ PAUSE</button><button class="secondary" id="reset">↻ RESET</button></div>
+<div class="progress-head"><span>SEARCH PROGRESS</span><span id="percent">0.00%</span></div><div class="track"><div class="bar" id="bar"></div></div>
+<div class="metrics">
+<div class="metric"><small>ATTEMPTS</small><strong id="attempts">0</strong></div>
+<div class="metric"><small>ELAPSED</small><strong id="elapsed">0.00s</strong></div>
+<div class="metric"><small>TEST SPEED</small><strong id="speed">0/s</strong></div>
+</div>
+<div class="result" id="result" aria-live="polite">[SYSTEM] Menunggu konfigurasi. Tekan START untuk memulai.</div>
+</section>
+<section class="panel">
+<h2>02 / LIVE TERMINAL</h2>
+<div class="terminal" id="terminal" aria-live="polite">
+<div><span class="prompt">root@sim-lab:~$</span> initialize_bruteforce --safe</div>
+<div class="dim">[OK] Local simulation initialized</div>
+<div class="dim">[OK] Network access: disabled</div>
+<div class="dim">[OK] Character set: a-z, 0-9</div>
+<div class="dim">[WAIT] Ready for user input...</div>
+</div>
+<div class="field-label">CURRENT GUESSED STRING</div>
+<div style="font-size:clamp(26px,5vw,42px);color:var(--green);letter-spacing:5px;text-shadow:0 0 16px #39ff8850" id="guess">_ _ _</div>
+<div class="note">Kandidat yang sedang diuji akan muncul di sini. Simulasi dibatasi maksimal tiga karakter agar proses tetap ringan dan mudah diamati.</div>
+</section>
+</div>
+<div class="footer"><span class="tag">⚠ ETHICAL HACKING / LEARNING ONLY</span><br>Demo ini tidak melakukan brute-force terhadap login, password, website, API, atau perangkat apa pun.</div>
+</div>
+<script>
+const canvas=document.getElementById('matrix'),ctx=canvas.getContext('2d');let drops=[];
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;drops=Array(Math.ceil(canvas.width/18)).fill(1)}addEventListener('resize',resize);resize();
+setInterval(()=>{ctx.fillStyle='rgba(5,11,8,0.08)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#39ff88';ctx.font='13px monospace';drops.forEach((y,i)=>{ctx.fillText(Math.random()>.5?'1':'0',i*18,y*18);if(y*18>canvas.height&&Math.random()>.975)drops[i]=0;drops[i]++})},55);
+const alphabet='abcdefghijklmnopqrstuvwxyz0123456789';let running=false,paused=false,attempt=0,total=0,startTime=0,elapsedBefore=0,timer=null,found=false;
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+function candidateAt(index,len){let s='';for(let i=0;i<len;i++){s=alphabet[index%alphabet.length]+s;index=Math.floor(index/alphabet.length)}return s}
+function log(html){const t=$('terminal');t.insertAdjacentHTML('beforeend','<div>'+html+'</div>');while(t.children.length>11)t.removeChild(t.firstChild);t.scrollTop=t.scrollHeight}
+function setStats(){const pct=total?Math.min(100,attempt/total*100):0;$('attempts').textContent=fmt(attempt);$('percent').textContent=pct.toFixed(2)+'%';$('bar').style.width=pct+'%';const sec=elapsedBefore+(running&&!paused?(performance.now()-startTime)/1000:0);$('elapsed').textContent=sec.toFixed(2)+'s';$('speed').textContent=(sec>0?fmt(Math.round(attempt/sec)):0)+'/s'}
+function stop(){running=false;paused=false;clearInterval(timer);$('start').disabled=false;$('pause').disabled=true;$('pause').textContent='Ⅱ PAUSE'}
+function tick(){if(!running||paused)return;const target=$('target').value.toLowerCase();let batch=0;while(batch<650&&attempt<total){const guess=candidateAt(attempt,target.length);attempt++;batch++;$('guess').textContent=guess;if(guess===target){found=true;const sec=elapsedBefore+(performance.now()-startTime)/1000;stop();setStats();$('result').innerHTML=' <strong>✓ MATCH FOUND:</strong> '+guess+'<br>Simulation completed in '+sec.toFixed(3)+' seconds after '+fmt(attempt)+' attempts.';log('<span class="good">[SUCCESS] MATCH FOUND: '+guess+'</span>');return}}
+setStats();if(attempt>=total){stop();$('result').textContent='[END] Semua kombinasi telah diuji.';log('<span class="bad">[END] No match found.</span>')}}
+$('start').addEventListener('click',()=>{if(running)return;const target=$('target').value.toLowerCase();if(!/^[a-z0-9]{1,3}$/.test(target)){$('result').innerHTML='<span style="color:var(--red)">Masukkan 1–3 karakter: huruf kecil a–z atau angka 0–9.</span>';return}if(found||attempt>=total){attempt=0;elapsedBefore=0;found=false;$('terminal').innerHTML='<div><span class="prompt">root@sim-lab:~$</span> restart_simulation</div><div class="dim">[OK] New local session started</div>'}
+total=Math.pow(alphabet.length,target.length);running=true;paused=false;startTime=performance.now();$('start').disabled=true;$('pause').disabled=false;$('result').textContent='[RUNNING] Menguji kombinasi karakter secara berurutan...';log('[RUN] Target length: '+target.length+' | Search space: '+fmt(total));timer=setInterval(tick,16)});
+$('pause').addEventListener('click',()=>{if(!running)return;if(!paused){elapsedBefore+=(performance.now()-startTime)/1000;paused=true;$('pause').textContent='▶ RESUME';log('<span class="tag">[PAUSED] Simulation paused by user.</span>')}else{paused=false;startTime=performance.now();$('pause').textContent='Ⅱ PAUSE';log('[RESUME] Continuing search...')}setStats()});
+$('reset').addEventListener('click',()=>{stop();attempt=0;total=0;elapsedBefore=0;found=false;$('guess').textContent='_ _ _';$('result').textContent='[SYSTEM] Reset selesai. Siap untuk simulasi baru.';$('terminal').innerHTML='<div><span class="prompt">root@sim-lab:~$</span> reset --local</div><div class="dim">[OK] State cleared. Ready.</div>';$('bar').style.width='0%';$('percent').textContent='0.00%';$('attempts').textContent='0';$('elapsed').textContent='0.00s';$('speed').textContent='0/s'});
+</script>
+</body></html>
